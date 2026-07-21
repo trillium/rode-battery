@@ -1,0 +1,16 @@
+node_modules/
+dist/
+*.log
+
+# Swift build artifacts
+capture/.build/
+capture/build/
+*.o
+
+# Runtime capture output & live state (never commit captured frames)
+captures/
+state/
+*.capture.png
+
+# macOS
+.DS_Store

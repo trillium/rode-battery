@@ -1,0 +1,39 @@
+{
+  "_comment": "All reader thresholds live here so calibration is a DATA change, not a code change. Tune against real low-battery samples when available.",
+
+  "outline": {
+    "_comment": "The pill outline is light grey: channels near-equal, mid brightness. Used to locate the pill inner region within pillRect.",
+    "minChannel": 90,
+    "maxChannel": 210,
+    "maxChannelSpread": 45
+  },
+
+  "fill": {
+    "_comment": "A pixel counts as 'lit fill' if it is clearly colored (green/amber/red), i.e. saturated and bright, distinct from the dark inner background (~15-25 grey).",
+    "minBrightness": 60,
+    "minSaturation": 0.18,
+    "lowTrigger": 0.20,
+    "rearm": 0.25
+  },
+
+  "hue": {
+    "_comment": "HSV hue in degrees. Green pill => hue ~90-160. Amber ~30-60. Red <25 or >340. Task spec maps fill-hue heuristically too; hue is the color signal, fill-width is the level signal.",
+    "greenMinDeg": 75,
+    "greenMaxDeg": 170,
+    "amberMinDeg": 25,
+    "amberMaxDeg": 75,
+    "redMaxDeg": 25,
+    "redWrapMinDeg": 340
+  },
+
+  "connected": {
+    "_comment": "A channel is CONNECTED when its tile is a colored RODE tile AND a battery pill outline is present. Disconnected tiles are grey with a USB icon and NO pill. We detect the pill outline presence as the primary connected signal for battery channels; tile color saturation is a secondary confirm.",
+    "minOutlinePixels": 20,
+    "tileMinSaturation": 0.25
+  },
+
+  "confidence": {
+    "_comment": "How many inner rows we scan and agree on; reported 0..1.",
+    "scanRows": 5
+  }
+}

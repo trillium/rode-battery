@@ -1,0 +1,10 @@
+{
+  "_comment": "Battery-pill rects as FRACTIONS of the RODE Connect window kCGWindowBounds. Derived empirically from the 1980x1058 fixtures (2x retina of ~990x529 logical). The RODE Connect layout has 5 mixer channels; only the two Wireless GO II channels (TX1, TX2) carry a battery pill. Each pill is the classic battery glyph: grey rounded-rect outline + fill + terminal nub on the right. Rects are generous bounding boxes around the OUTLINE so the reader can locate the grey outline dynamically and measure fill inside it. See README calibration section.",
+  "channels": [
+    { "id": "virtual",  "label": "Virtual",         "hasBattery": false, "tileRect": { "x": 0.11, "y": 0.16, "w": 0.11, "h": 0.20 } },
+    { "id": "system",   "label": "System",          "hasBattery": false, "tileRect": { "x": 0.24, "y": 0.16, "w": 0.11, "h": 0.20 } },
+    { "id": "tx1",      "label": "Wireless GO II TX1", "hasBattery": true, "tileRect": { "x": 0.355, "y": 0.16, "w": 0.075, "h": 0.20 }, "pillRect": { "x": 0.372, "y": 0.418, "w": 0.045, "h": 0.062 } },
+    { "id": "tx2",      "label": "Wireless GO II TX2", "hasBattery": true, "tileRect": { "x": 0.515, "y": 0.16, "w": 0.075, "h": 0.20 }, "pillRect": { "x": 0.531, "y": 0.418, "w": 0.045, "h": 0.062 } },
+    { "id": "sounds",   "label": "Sounds",          "hasBattery": false, "tileRect": { "x": 0.63, "y": 0.16, "w": 0.11, "h": 0.20 } }
+  ]
+}

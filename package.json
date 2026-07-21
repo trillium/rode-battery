@@ -1,0 +1,13 @@
+{
+  "name": "rode-battery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Watch Wireless GO II mic battery in the RODE Connect app (visual-only power display) and fire a webhook at <=20%, plus a Pulse page.",
+  "scripts": {
+    "watch": "bun run src/scheduler.ts",
+    "page": "bun run src/rode-battery-page.ts",
+    "read-fixture": "bun run src/read-fixture.ts",
+    "test": "bun test"
+  }
+}
