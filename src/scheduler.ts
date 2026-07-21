@@ -86,3 +86,44 @@ export async function runLoop(deps: SchedulerDeps, signal?: AbortSignal): Promis
     await Bun.sleep(wait);
   }
 }
+
+// --- entrypoint -------------------------------------------------------------
+if (import.meta.main) {
+  const { MicHistory } = await import("./history");
+  const { WebhookNotifier } = await import("./webhook");
+  const { writePage } = await import("./rode-battery-page");
+  const geometry = (await import("../config/geometry.json")).default as unknown as Geometry;
+  const thresholds = (await import("../config/thresholds.json")).default as unknown as Thresholds;
+  const runtime = (await import("../config/runtime.json")).default as any;
+
+  const history = new MicHistory(runtime.history.capacity);
+  const notifier = new WebhookNotifier({
+    url: runtime.webhook.url,
+    lowTrigger: thresholds.fill.lowTrigger,
+    rearm: thresholds.fill.rearm,
+    confirmReads: runtime.webhook.confirmReads,
+  });
+
+  const deps: SchedulerDeps = {
+    captureConfig: runtime.capture,
+    geometry,
+    thresholds,
+    poll: runtime.poll,
+    notifier,
+    lowTrigger: thresholds.fill.lowTrigger,
+    history,
+    renderPage: async (state) => {
+      const out = await writePage(state, runtime.page.outputPath);
+      if (process.env.VERBOSE) console.log(`[page] ${out}`);
+    },
+  };
+
+  const once = process.argv.includes("--once");
+  if (once) {
+    const r = await runCycle(deps);
+    console.log(JSON.stringify(r, null, 2));
+  } else {
+    console.log("rode-battery scheduler starting…");
+    await runLoop(deps);
+  }
+}
