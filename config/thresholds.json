@@ -20,16 +20,15 @@
     "_comment": "HSV hue in degrees. Green pill => hue ~90-160. Amber ~30-60. Red <25 or >340. Task spec maps fill-hue heuristically too; hue is the color signal, fill-width is the level signal.",
     "greenMinDeg": 75,
     "greenMaxDeg": 170,
-    "amberMinDeg": 25,
+    "amberMinDeg": 18,
     "amberMaxDeg": 75,
-    "redMaxDeg": 25,
+    "redMaxDeg": 18,
     "redWrapMinDeg": 340
   },
 
   "connected": {
-    "_comment": "A channel is CONNECTED when its tile is a colored RODE tile AND a battery pill outline is present. Disconnected tiles are grey with a USB icon and NO pill. We detect the pill outline presence as the primary connected signal for battery channels; tile color saturation is a secondary confirm.",
-    "minOutlinePixels": 20,
-    "tileMinSaturation": 0.25
+    "_comment": "A channel is CONNECTED when a COLORED battery pill fill is present. Disconnected channels show only a grey USB icon (no colored fill), so the reliable signal is the count of saturated 'lit fill' pixels inside the tightened pill rect. Fixtures: connected pills yield hundreds-to-thousands of lit pixels; disconnected yield 0. Threshold sits well above the noise floor.",
+    "minLitPixels": 10
   },
 
   "confidence": {

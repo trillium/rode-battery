@@ -3,8 +3,8 @@
   "channels": [
     { "id": "virtual",  "label": "Virtual",         "hasBattery": false, "tileRect": { "x": 0.11, "y": 0.16, "w": 0.11, "h": 0.20 } },
     { "id": "system",   "label": "System",          "hasBattery": false, "tileRect": { "x": 0.24, "y": 0.16, "w": 0.11, "h": 0.20 } },
-    { "id": "tx1",      "label": "Wireless GO II TX1", "hasBattery": true, "tileRect": { "x": 0.355, "y": 0.16, "w": 0.075, "h": 0.20 }, "pillRect": { "x": 0.372, "y": 0.418, "w": 0.045, "h": 0.062 } },
-    { "id": "tx2",      "label": "Wireless GO II TX2", "hasBattery": true, "tileRect": { "x": 0.515, "y": 0.16, "w": 0.075, "h": 0.20 }, "pillRect": { "x": 0.531, "y": 0.418, "w": 0.045, "h": 0.062 } },
+    { "id": "tx1",      "label": "Wireless GO II TX1", "hasBattery": true, "tileRect": { "x": 0.365, "y": 0.16, "w": 0.055, "h": 0.18 }, "pillRect": { "x": 0.380, "y": 0.434, "w": 0.030, "h": 0.024 } },
+    { "id": "tx2",      "label": "Wireless GO II TX2", "hasBattery": true, "tileRect": { "x": 0.525, "y": 0.16, "w": 0.055, "h": 0.18 }, "pillRect": { "x": 0.537, "y": 0.434, "w": 0.030, "h": 0.024 } },
     { "id": "sounds",   "label": "Sounds",          "hasBattery": false, "tileRect": { "x": 0.63, "y": 0.16, "w": 0.11, "h": 0.20 } }
   ]
 }
