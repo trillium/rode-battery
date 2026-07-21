@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  com.trillium.rode-battery — runs the bun scheduler continuously.
+  Placeholders __BUN__ and __REPO__ are substituted by deploy/install.sh.
+  The scheduler spawns the Swift capture binary; the Swift binary is the ONE
+  Screen-Recording-permission target (grant it once — see README).
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.trillium.rode-battery</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>__BUN__</string>
+        <string>run</string>
+        <string>__REPO__/src/scheduler.ts</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>__REPO__</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>KeepAlive</key>
+    <true/>
+
+    <key>ThrottleInterval</key>
+    <integer>30</integer>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+
+    <key>StandardOutPath</key>
+    <string>__REPO__/state/rode-battery.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__REPO__/state/rode-battery.err.log</string>
+</dict>
+</plist>
