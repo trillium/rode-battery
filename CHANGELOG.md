@@ -1,5 +1,5 @@
 # rode-battery — Changelog
 
-## 2026-07-21 — session 0d6eebb8
+## 2026-07-21 — Initial public release
 
-Files: .file-plan.md, config/geometry.json, config/thresholds.json, package.json, tsconfig.json, .gitignore, README.md, src/types.ts, src/png.ts, src/reader.ts
+RØDE Wireless GO II battery watcher for macOS: window-scoped Swift ScreenCaptureKit capture of the RODE Connect app, a deterministic PNG pixel reader for TX1/TX2 battery levels, a webhook notifier with hysteresis/anti-flap, and a Pulse status page.
