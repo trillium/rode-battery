@@ -8,11 +8,25 @@
 //
 // The interval is chosen by the LOWEST connected battery level across mics.
 
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { capture, type CaptureConfig } from "./capture";
 import { MicHistory } from "./history";
 import { WebhookNotifier, type WebhookConfig } from "./webhook";
 import type { CaptureReading, Geometry } from "./types";
 import type { Thresholds } from "./reader";
+
+const STATE_JSON_PATH = join(import.meta.dir, "..", "state", "latest.json");
+
+/** Write the latest reading as machine-readable JSON. Errors are logged, never thrown. */
+async function writeStateJson(reading: CaptureReading, path = STATE_JSON_PATH): Promise<void> {
+  try {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, JSON.stringify(reading, null, 2));
+  } catch (err) {
+    console.error(`[state] failed to write ${path}:`, err);
+  }
+}
 
 export interface PollConfig {
   highMs: number;
@@ -70,6 +84,7 @@ export async function runCycle(deps: SchedulerDeps): Promise<CaptureReading> {
 
   const state: SchedulerState = { latest: reading, history: deps.history, lastAlerts };
   await deps.renderPage(state);
+  await writeStateJson(reading);
   return reading;
 }
 
