@@ -15,10 +15,17 @@
 // Non-ok states are ALWAYS distinct — never a false 0%.
 
 import Foundation
+import AppKit
 import CoreGraphics
 import ScreenCaptureKit
 import UniformTypeIdentifiers
 import ImageIO
+
+// Bare CLI executables have no WindowServer connection, which crashes
+// SCContentFilter(desktopIndependentWindow:) deep inside SkyLight
+// (CGS_REQUIRE_INIT). Touching NSApplication.shared forces AppKit to
+// establish that connection before any CGS-backed API runs.
+_ = NSApplication.shared
 
 // RØDE Connect's process owner name as reported by the window server.
 // Verify the exact string on the live machine with:
@@ -42,44 +49,32 @@ struct OutJSON {
     }
 }
 
-// MARK: - CGWindowList probe (fast pre-check for app/window presence)
-
-func cgWindowBounds(ownerCandidates: [String]) -> (owner: String, bounds: CGRect)? {
-    guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] else {
-        return nil
-    }
-    for info in list {
-        guard let owner = info[kCGWindowOwnerName as String] as? String else { continue }
-        if ownerCandidates.contains(owner) {
-            if let b = info[kCGWindowBounds as String] as? [String: Any],
-               let x = b["X"] as? CGFloat, let y = b["Y"] as? CGFloat,
-               let w = b["Width"] as? CGFloat, let h = b["Height"] as? CGFloat,
-               w > 100, h > 100 {
-                return (owner, CGRect(x: x, y: y, width: w, height: h))
-            }
-        }
-    }
-    return nil
-}
-
-// MARK: - list mode (debug: dump on-screen window owners)
-
-if CommandLine.arguments.contains("--list") {
-    if let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] {
-        var owners = Set<String>()
-        for info in list {
-            if let o = info[kCGWindowOwnerName as String] as? String { owners.insert(o) }
-        }
-        OutJSON.emit(["status": "ok", "owners": Array(owners).sorted()])
-    } else {
-        OutJSON.fail("permission-denied", "CGWindowListCopyWindowInfo returned nil")
-    }
-    exit(0)
-}
-
 // MARK: - main capture via ScreenCaptureKit
 
 let sema = DispatchSemaphore(value: 0)
+
+// MARK: - list mode (debug: dump SCK-visible app names)
+
+if CommandLine.arguments.contains("--list-sck") || CommandLine.arguments.contains("--list") {
+    Task {
+        do {
+            let content = try await SCShareableContent.excludingDesktopWindows(false, onScreenWindowsOnly: true)
+            var appNames: [String: Int] = [:]
+            for w in content.windows {
+                if let app = w.owningApplication {
+                    let name = app.applicationName
+                    appNames[name] = (appNames[name] ?? 0) + 1
+                }
+            }
+            OutJSON.emit(["status": "ok", "sck_app_names": appNames])
+        } catch {
+            OutJSON.fail("permission-denied", "SCShareableContent failed: \(error.localizedDescription)")
+        }
+        sema.signal()
+    }
+    sema.wait()
+    exit(0)
+}
 
 func pngBase64(from cgImage: CGImage) -> String? {
     let data = NSMutableData()
@@ -112,12 +107,7 @@ Task {
     }
 
     guard let window = rodeWindows.max(by: { $0.frame.width * $0.frame.height < $1.frame.width * $1.frame.height }) else {
-        // Distinguish app-not-running from window-missing via CGWindowList.
-        if cgWindowBounds(ownerCandidates: RODE_OWNER_CANDIDATES) == nil {
-            OutJSON.fail("app-not-running", "no RODE Connect window found among \(content.windows.count) shareable windows")
-        } else {
-            OutJSON.fail("window-missing", "RODE Connect present in CGWindowList but not among SCK shareable windows")
-        }
+        OutJSON.fail("app-not-running", "no RODE Connect window in \(content.windows.count) SCK windows; run with --list-sck to see app names")
     }
 
     // 3. Window-scoped filter — captures even if occluded.
